@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Eye, EyeOff, LogIn, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Eye, EyeOff, LogIn, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { Link, useNavigate } from '@/router';
 import { useApp } from '@/context/AppContext';
 import { Logo } from '@/components/Navbar';
+import { getFriendlyErrorMessage } from '@/services/api';
 
 interface Errors {
   email?: string;
@@ -16,6 +17,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
+  const [serverError, setServerError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
 
   const validate = (): Errors => {
@@ -23,22 +26,29 @@ export default function LoginPage() {
     if (!email.trim()) e.email = 'Email is required.';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = 'Enter a valid email address.';
     if (!password) e.password = 'Password is required.';
-    else if (password.length < 8) e.password = 'Password must be at least 8 characters.';
     return e;
   };
 
-  const handleSubmit = (ev: React.FormEvent) => {
+  const handleSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault();
+    setServerError('');
     const e = validate();
     setErrors(e);
     if (Object.keys(e).length > 0) return;
-    setSuccess(true);
-    setTimeout(() => {
-      // Demo accounts: any email containing "owner" signs in as an equipment owner.
-      const role = email.toLowerCase().includes('owner') ? 'owner' : 'farmer';
-      login(role, 'Alex');
-      navigate(role === 'owner' ? '/owner-dashboard' : '/farmer-dashboard');
-    }, 700);
+
+    setSubmitting(true);
+    try {
+      const signedInUser = await login({
+        email: email.trim(),
+        password,
+      });
+      setSuccess(true);
+      navigate(signedInUser.primaryRole === 'owner' ? '/owner-dashboard' : '/farmer-dashboard');
+    } catch (err) {
+      setServerError(getFriendlyErrorMessage(err, 'Unable to sign in.'));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -89,6 +99,16 @@ export default function LoginPage() {
             </div>
           )}
 
+          {serverError && (
+            <div
+              role="alert"
+              className="animate-fade-up mt-6 flex items-start gap-2.5 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700 ring-1 ring-red-200"
+            >
+              <AlertCircle size={17} className="mt-0.5 shrink-0" />
+              <span>{serverError}</span>
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
             <div>
               <label htmlFor="login-email" className="input-label">
@@ -101,7 +121,11 @@ export default function LoginPage() {
                 className="input-field"
                 placeholder="you@example.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setErrors((prev) => ({ ...prev, email: undefined }));
+                  setServerError('');
+                }}
                 aria-invalid={!!errors.email}
                 aria-describedby={errors.email ? 'login-email-error' : undefined}
               />
@@ -129,7 +153,11 @@ export default function LoginPage() {
                   className="input-field pr-11"
                   placeholder="Enter your password"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setErrors((prev) => ({ ...prev, password: undefined }));
+                    setServerError('');
+                  }}
                   aria-invalid={!!errors.password}
                   aria-describedby={errors.password ? 'login-password-error' : undefined}
                 />
@@ -151,21 +179,13 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary-700 px-5 py-3 text-sm font-semibold text-white shadow-soft transition-all hover:-translate-y-0.5 hover:bg-primary-800 disabled:hover:translate-y-0"
+              disabled={submitting}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary-700 px-5 py-3 text-sm font-semibold text-white shadow-soft transition-all hover:-translate-y-0.5 hover:bg-primary-800 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
             >
-              <LogIn size={17} />
-              Sign In
+              {submitting ? <Loader2 size={17} className="animate-spin" /> : <LogIn size={17} />}
+              {submitting ? 'Signing In…' : 'Sign In'}
             </button>
           </form>
-
-          <div className="mt-6 rounded-xl bg-primary-50 px-4 py-3.5 text-xs leading-relaxed text-primary-800">
-            <p className="font-semibold">Demo tip</p>
-            <p className="mt-1">
-              This is a front-end preview — any valid-looking email works. Use an email
-              containing “owner” to see the equipment-owner dashboard, e.g.
-              owner@farmease.example. Any other email opens the farmer dashboard.
-            </p>
-          </div>
         </div>
       </div>
     </div>

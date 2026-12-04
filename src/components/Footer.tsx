@@ -10,17 +10,17 @@ const QUICK_LINKS = [
 ];
 
 const CATEGORY_LINKS = [
-  'Tractors',
-  'Harvesters',
-  'Seed Drills',
-  'Cultivators',
-  'Irrigation Equipment',
-  'Farm Hand Jobs',
+  { label: 'Tractors', to: '/browse?category=Tractors' },
+  { label: 'Harvesters', to: '/browse?category=Harvesters' },
+  { label: 'Seed Drills', to: '/browse?category=Seed+Drills' },
+  { label: 'Cultivators', to: '/browse?category=Cultivators' },
+  { label: 'Irrigation Equipment', to: '/browse?category=Irrigation' },
+  { label: 'Farm Hand Jobs', to: '/tasks' },
 ];
 
 export default function Footer() {
   return (
-    <footer className="bg-primary-950 text-primary-100">
+    <footer className="bg-primary-950 pb-16 text-primary-100 md:pb-0">
       <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="mb-4 inline-flex items-center gap-2">
@@ -72,9 +72,9 @@ export default function Footer() {
           <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">Popular Categories</h3>
           <ul className="space-y-2.5">
             {CATEGORY_LINKS.map((c) => (
-              <li key={c}>
-                <Link to="/browse" className="text-sm text-primary-200 transition-colors hover:text-white">
-                  {c}
+              <li key={c.label}>
+                <Link to={c.to} className="text-sm text-primary-200 transition-colors hover:text-white">
+                  {c.label}
                 </Link>
               </li>
             ))}

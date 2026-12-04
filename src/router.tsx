@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 
 export type Route =
   | { name: 'home' }
-  | { name: 'browse' }
+  | { name: 'browse'; category?: string }
   | { name: 'tasks' }
   | { name: 'about' }
   | { name: 'login' }
@@ -10,6 +10,7 @@ export type Route =
   | { name: 'forgot-password' }
   | { name: 'farmer-dashboard' }
   | { name: 'owner-dashboard' }
+  | { name: 'profile' }
   | { name: 'equipment-detail'; id: string };
 
 interface RouterState {
@@ -20,10 +21,15 @@ interface RouterState {
 const RouterContext = createContext<RouterState | null>(null);
 
 function parse(path: string): Route {
-  if (path.startsWith('/equipment/')) return { name: 'equipment-detail', id: path.slice('/equipment/'.length) };
-  switch (path) {
-    case '/browse':
-      return { name: 'browse' };
+  const [pathname, search = ''] = path.split('?');
+  if (pathname.startsWith('/equipment/')) {
+    return { name: 'equipment-detail', id: pathname.slice('/equipment/'.length) };
+  }
+  switch (pathname) {
+    case '/browse': {
+      const params = new URLSearchParams(search);
+      return { name: 'browse', category: params.get('category') ?? undefined };
+    }
     case '/tasks':
       return { name: 'tasks' };
     case '/about':
@@ -38,6 +44,8 @@ function parse(path: string): Route {
       return { name: 'farmer-dashboard' };
     case '/owner-dashboard':
       return { name: 'owner-dashboard' };
+    case '/profile':
+      return { name: 'profile' };
     default:
       return { name: 'home' };
   }

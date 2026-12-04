@@ -1,4 +1,18 @@
-import { ArrowRight, Tractor, Briefcase, ClipboardList, CreditCard, ShieldCheck, Users, Leaf, Star, StarHalf, Quote } from 'lucide-react';
+import {
+  ArrowRight,
+  Tractor,
+  Briefcase,
+  ClipboardList,
+  CreditCard,
+  ShieldCheck,
+  Users,
+  Leaf,
+  Star,
+  StarHalf,
+  Quote,
+  Loader2,
+  AlertCircle,
+} from 'lucide-react';
 import { Link } from '@/router';
 import Button from '@/components/Button';
 import EquipmentCard from '@/components/EquipmentCard';
@@ -83,8 +97,9 @@ function Stars() {
 }
 
 export default function LandingPage() {
-  const { equipment, tasks } = useApp();
-  const popular = equipment.filter((e) => e.popular).slice(0, 4);
+  const { equipment, tasks, dataLoading, dataError } = useApp();
+  const flaggedPopular = equipment.filter((e) => e.popular);
+  const popular = (flaggedPopular.length > 0 ? flaggedPopular : equipment).slice(0, 4);
   const recentTasks = tasks.slice(0, 3);
 
   return (
@@ -169,11 +184,22 @@ export default function LandingPage() {
               <ArrowRight size={16} />
             </Link>
           </div>
-          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-            {popular.map((e) => (
-              <EquipmentCard key={e.id} equipment={e} />
-            ))}
-          </div>
+          {dataLoading && equipment.length === 0 ? (
+            <div className="flex items-center gap-2 py-8 text-sm text-neutral-500">
+              <Loader2 size={16} className="animate-spin" /> Loading equipment…
+            </div>
+          ) : popular.length === 0 ? (
+            <div className="flex items-center gap-2 rounded-2xl border border-neutral-200 bg-white px-5 py-6 text-sm text-neutral-600">
+              <AlertCircle size={16} className="shrink-0 text-amber-600" />
+              <span>{dataError || 'No equipment listings available yet.'}</span>
+            </div>
+          ) : (
+            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+              {popular.map((e) => (
+                <EquipmentCard key={e.id} equipment={e} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -195,11 +221,22 @@ export default function LandingPage() {
               <ArrowRight size={16} />
             </Link>
           </div>
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {recentTasks.map((t) => (
-              <TaskCard key={t.id} task={t} />
-            ))}
-          </div>
+          {dataLoading && tasks.length === 0 ? (
+            <div className="flex items-center gap-2 py-8 text-sm text-neutral-500">
+              <Loader2 size={16} className="animate-spin" /> Loading farming jobs…
+            </div>
+          ) : recentTasks.length === 0 ? (
+            <div className="flex items-center gap-2 rounded-2xl border border-neutral-200 bg-white px-5 py-6 text-sm text-neutral-600">
+              <AlertCircle size={16} className="shrink-0 text-amber-600" />
+              <span>{dataError || 'No farming jobs posted yet.'}</span>
+            </div>
+          ) : (
+            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {recentTasks.map((t) => (
+                <TaskCard key={t.id} task={t} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

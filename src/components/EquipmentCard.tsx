@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { MapPin, Star, Heart, ArrowRight } from 'lucide-react';
 import type { Equipment } from '@/types';
 import { Link, useNavigate } from '@/router';
@@ -11,13 +12,32 @@ interface EquipmentCardProps {
 
 export default function EquipmentCard({ equipment, showSave = true }: EquipmentCardProps) {
   const { navigate } = useNavigate();
-  const { savedEquipmentIds, toggleSaveEquipment } = useApp();
+  const { loggedIn, savedEquipmentIds, toggleSaveEquipment } = useApp();
+  const [saving, setSaving] = useState(false);
+
   const saved = savedEquipmentIds.includes(equipment.id);
   const openDetail = () => navigate(`/equipment/${equipment.id}`);
+  const hasReviews = equipment.rating != null && equipment.reviews > 0;
+
+  const handleToggleSave = async () => {
+    if (!loggedIn) {
+      navigate('/login');
+      return;
+    }
+    if (saving) return;
+    setSaving(true);
+    try {
+      await toggleSaveEquipment(equipment.id);
+    } catch {
+      // Ignore transient toggle errors silently on card button
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lifted">
-      <div className="relative aspect-[4/3] overflow-hidden">
+      <div className="relative aspect-[4/3] overflow-hidden bg-neutral-100">
         <button onClick={openDetail} className="block h-full w-full" aria-label={`View details for ${equipment.name}`}>
           <img
             src={equipment.images[0]}
@@ -27,14 +47,20 @@ export default function EquipmentCard({ equipment, showSave = true }: EquipmentC
           />
         </button>
         <div className="absolute left-3 top-3">
-          <AvailabilityBadge status={equipment.availability} />
+          <AvailabilityBadge
+            status={equipment.availability}
+            isBookedToday={equipment.isBookedToday}
+            availableForRequestedDates={equipment.availableForRequestedDates}
+          />
         </div>
         {showSave && (
           <button
-            onClick={() => toggleSaveEquipment(equipment.id)}
+            type="button"
+            disabled={saving}
+            onClick={() => void handleToggleSave()}
             aria-label={saved ? `Remove ${equipment.name} from saved` : `Save ${equipment.name}`}
             aria-pressed={saved}
-            className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full backdrop-blur transition-all ${
+            className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full backdrop-blur transition-all disabled:opacity-60 ${
               saved ? 'bg-red-600 text-white' : 'bg-white/90 text-neutral-700 hover:bg-white hover:text-red-600'
             }`}
           >
@@ -49,8 +75,13 @@ export default function EquipmentCard({ equipment, showSave = true }: EquipmentC
             {equipment.category}
           </span>
           <span className="inline-flex items-center gap-1 text-xs font-medium text-neutral-600">
-            <Star size={13} className="fill-amber-400 text-amber-400" />
-            {equipment.rating} ({equipment.reviews})
+            <Star
+              size={13}
+              className={hasReviews ? 'fill-amber-400 text-amber-400' : 'text-neutral-300'}
+            />
+            {hasReviews
+              ? `${equipment.rating!.toFixed(1)} (${equipment.reviews})`
+              : 'No reviews yet'}
           </span>
         </div>
 

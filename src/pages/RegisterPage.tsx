@@ -1,8 +1,18 @@
 import { useState } from 'react';
-import { Eye, EyeOff, UserPlus, AlertCircle, CheckCircle2, Tractor, UserRound } from 'lucide-react';
+import {
+  Eye,
+  EyeOff,
+  UserPlus,
+  AlertCircle,
+  CheckCircle2,
+  Tractor,
+  UserRound,
+  Loader2,
+} from 'lucide-react';
 import { Link, useNavigate } from '@/router';
 import { useApp } from '@/context/AppContext';
 import { Logo } from '@/components/Navbar';
+import { getFriendlyErrorMessage } from '@/services/api';
 
 interface FormState {
   fullName: string;
@@ -16,7 +26,7 @@ interface FormState {
 type Errors = Partial<Record<keyof FormState, string>>;
 
 export default function RegisterPage() {
-  const { login } = useApp();
+  const { register } = useApp();
   const { navigate } = useNavigate();
   const [form, setForm] = useState<FormState>({
     fullName: '',
@@ -28,11 +38,14 @@ export default function RegisterPage() {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
+  const [serverError, setServerError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
 
   const set = (key: keyof FormState, value: string) => {
     setForm((f) => ({ ...f, [key]: value }));
     setErrors((e) => ({ ...e, [key]: undefined }));
+    setServerError('');
   };
 
   const passwordStrength = (() => {
@@ -48,7 +61,7 @@ export default function RegisterPage() {
   const validate = (): Errors => {
     const e: Errors = {};
     if (!form.fullName.trim()) e.fullName = 'Full name is required.';
-    else if (form.fullName.trim().length < 3) e.fullName = 'Enter your full name.';
+    else if (form.fullName.trim().length < 2) e.fullName = 'Enter your full name.';
     if (!form.email.trim()) e.email = 'Email is required.';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Enter a valid email address.';
     if (!form.phone.trim()) e.phone = 'Mobile number is required.';
@@ -62,16 +75,30 @@ export default function RegisterPage() {
     return e;
   };
 
-  const handleSubmit = (ev: React.FormEvent) => {
+  const handleSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault();
+    setServerError('');
     const e = validate();
     setErrors(e);
     if (Object.keys(e).length > 0) return;
-    setSuccess(true);
-    setTimeout(() => {
-      login(form.role as 'farmer' | 'owner', form.fullName.trim().split(' ')[0]);
-      navigate(form.role === 'owner' ? '/owner-dashboard' : '/farmer-dashboard');
-    }, 800);
+
+    const chosenRole = form.role as 'farmer' | 'owner';
+    setSubmitting(true);
+    try {
+      const createdUser = await register({
+        fullName: form.fullName.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        password: form.password,
+        role: chosenRole,
+      });
+      setSuccess(true);
+      navigate(createdUser.primaryRole === 'owner' ? '/owner-dashboard' : '/farmer-dashboard');
+    } catch (err) {
+      setServerError(getFriendlyErrorMessage(err, 'Unable to create your account.'));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const field = (key: keyof FormState) =>
@@ -131,6 +158,16 @@ export default function RegisterPage() {
             >
               <CheckCircle2 size={17} className="shrink-0 text-secondary-600" />
               Account created. Setting up your dashboard…
+            </div>
+          )}
+
+          {serverError && (
+            <div
+              role="alert"
+              className="animate-fade-up mt-6 flex items-start gap-2.5 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700 ring-1 ring-red-200"
+            >
+              <AlertCircle size={17} className="mt-0.5 shrink-0" />
+              <span>{serverError}</span>
             </div>
           )}
 
@@ -231,7 +268,7 @@ export default function RegisterPage() {
                 {(
                   [
                     { value: 'farmer', label: 'Farmer', desc: 'Rent equipment, find workers', icon: UserRound },
-                    { value: 'owner', label: 'Equipment Owner', desc: 'List machines, earn income', icon: Tractor },
+                    { value: 'owner', label: 'Equipment Owner', desc: 'List machines & rent equipment', icon: Tractor },
                   ] as const
                 ).map((r) => (
                   <label
@@ -261,15 +298,12 @@ export default function RegisterPage() {
 
             <button
               type="submit"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary-700 px-5 py-3 text-sm font-semibold text-white shadow-soft transition-all hover:-translate-y-0.5 hover:bg-primary-800"
+              disabled={submitting}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary-700 px-5 py-3 text-sm font-semibold text-white shadow-soft transition-all hover:-translate-y-0.5 hover:bg-primary-800 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
             >
-              <UserPlus size={17} />
-              Create Account
+              {submitting ? <Loader2 size={17} className="animate-spin" /> : <UserPlus size={17} />}
+              {submitting ? 'Creating Account…' : 'Create Account'}
             </button>
-
-            <p className="text-center text-xs text-neutral-400">
-              Sample front-end only — no data is stored or sent anywhere.
-            </p>
           </form>
         </div>
       </div>
