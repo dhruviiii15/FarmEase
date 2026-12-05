@@ -20,7 +20,7 @@ const CATEGORY_LINKS = [
 
 export default function Footer() {
   return (
-    <footer className="bg-primary-950 pb-16 text-primary-100 md:pb-0">
+    <footer className="bg-primary-950 pb-20 text-primary-100 md:pb-0">
       <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="mb-4 inline-flex items-center gap-2">

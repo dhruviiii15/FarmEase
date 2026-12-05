@@ -406,7 +406,7 @@ export default function OwnerDashboardPage() {
       : 'input-field';
 
   return (
-    <div className="container-page py-8 pb-24 md:pb-16">
+    <div className="container-page py-8 pb-28 md:pb-16">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <p className="text-sm font-medium text-secondary-600">Equipment Owner Portal</p>
@@ -486,25 +486,25 @@ export default function OwnerDashboardPage() {
       )}
 
       <dl className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-soft">
+        <div className="stat-tile">
           <dt className="text-xs font-medium text-neutral-500">My Listings</dt>
           <dd className="mt-2 font-display text-3xl font-semibold text-neutral-900">
             {myEquipment.length}
           </dd>
         </div>
-        <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-soft">
+        <div className="stat-tile">
           <dt className="text-xs font-medium text-neutral-500">Operational</dt>
           <dd className="mt-2 font-display text-3xl font-semibold text-secondary-700">
             {availableCount}
           </dd>
         </div>
-        <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-soft">
+        <div className="stat-tile">
           <dt className="text-xs font-medium text-neutral-500">Pending Requests</dt>
           <dd className="mt-2 font-display text-3xl font-semibold text-amber-600">
             {pendingCount}
           </dd>
         </div>
-        <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-soft">
+        <div className="stat-tile">
           <dt className="text-xs font-medium text-neutral-500">Active Rentals</dt>
           <dd className="mt-2 font-display text-3xl font-semibold text-primary-700">
             {approvedCount}
@@ -517,7 +517,7 @@ export default function OwnerDashboardPage() {
           <section aria-labelledby="owner-requests-heading">
             <h2
               id="owner-requests-heading"
-              className="mb-4 font-display text-xl font-semibold text-neutral-900"
+              className="section-heading mb-4"
             >
               Incoming Rental Requests
             </h2>
@@ -694,11 +694,11 @@ export default function OwnerDashboardPage() {
             )}
           </section>
 
-          <section aria-labelledby="owner-fleet-heading">
+          <section className="border-t border-neutral-100 pt-8" aria-labelledby="owner-fleet-heading">
             <div className="mb-5 flex items-center justify-between gap-3">
               <h2
                 id="owner-fleet-heading"
-                className="font-display text-xl font-semibold text-neutral-900"
+                className="section-heading"
               >
                 My Equipment Fleet
               </h2>
@@ -819,11 +819,11 @@ export default function OwnerDashboardPage() {
         </div>
 
         <aside className="space-y-6">
-          <section className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-soft">
+          <section className="card-padded">
             <div className="flex items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-neutral-900">
                 <Bell size={17} className="text-primary-700" />
-                Owner Notifications
+                Notifications
               </h2>
               {unreadNotificationsCount > 0 && (
                 <button

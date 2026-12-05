@@ -9,11 +9,18 @@ interface ModalProps {
   maxWidth?: string;
 }
 
-export default function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg' }: ModalProps) {
+export default function Modal({
+  open,
+  onClose,
+  title,
+  children,
+  maxWidth = 'max-w-lg',
+}: ModalProps) {
   if (!open) return null;
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-neutral-950/50 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-neutral-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -22,19 +29,22 @@ export default function Modal({ open, onClose, title, children, maxWidth = 'max-
       }}
     >
       <div
-        className={`animate-fade-up w-full ${maxWidth} rounded-t-2xl bg-white p-6 shadow-lifted sm:rounded-2xl max-h-[90vh] overflow-y-auto`}
+        className={`animate-fade-up w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-t-2xl bg-white shadow-lifted sm:rounded-2xl`}
       >
-        <div className="mb-5 flex items-center justify-between gap-4">
+        {/* Header */}
+        <div className="flex items-center justify-between gap-4 border-b border-neutral-100 px-6 py-4">
           <h3 className="font-display text-xl font-semibold text-neutral-900">{title}</h3>
           <button
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-full p-2 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800"
+            className="rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
-        {children}
+
+        {/* Content */}
+        <div className="p-6">{children}</div>
       </div>
     </div>
   );

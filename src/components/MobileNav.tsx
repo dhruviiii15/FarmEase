@@ -14,19 +14,19 @@ export default function MobileNav() {
       isActive: route.name === 'home',
     },
     {
-      label: 'Tools',
+      label: 'Equipment',
       to: '/browse',
       icon: Tractor,
       isActive: route.name === 'browse' || route.name === 'equipment-detail',
     },
     {
-      label: 'Jobs',
+      label: 'Find Work',
       to: '/tasks',
       icon: Briefcase,
       isActive: route.name === 'tasks',
     },
     {
-      label: loggedIn ? (role === 'owner' ? 'Owner' : 'Farmer') : 'Login',
+      label: loggedIn ? 'Dashboard' : 'Login',
       to: loggedIn ? (role === 'owner' ? '/owner-dashboard' : '/farmer-dashboard') : '/login',
       icon: User,
       isActive:

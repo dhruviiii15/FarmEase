@@ -238,7 +238,7 @@ export default function FarmerDashboardPage() {
   };
 
   return (
-    <div className="container-page py-8 pb-24 md:pb-16">
+    <div className="container-page py-8 pb-28 md:pb-16">
       {/* Welcome */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
@@ -380,21 +380,21 @@ export default function FarmerDashboardPage() {
       {/* Stats */}
       <dl className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-soft">
+          <div key={s.label} className="stat-tile">
             <dt className="flex items-center gap-3">
-              <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.tone}`}>
-                <s.icon size={18} />
+              <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${s.tone}`}>
+                <s.icon size={17} />
               </span>
               <span className="text-xs font-medium text-neutral-500">{s.label}</span>
             </dt>
-            <dd className="mt-3 font-display text-3xl font-semibold text-neutral-900">{s.value}</dd>
+            <dd className="mt-2 font-display text-3xl font-semibold text-neutral-900">{s.value}</dd>
           </div>
         ))}
       </dl>
 
       {/* Quick actions */}
-      <section className="mt-10" aria-label="Quick actions">
-        <h2 className="font-display text-xl font-semibold text-neutral-900">Quick Actions</h2>
+      <section className="mt-10 border-t border-neutral-100 pt-8" aria-label="Quick actions">
+        <h2 className="section-heading mb-4">Quick Actions</h2>
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Link
             to="/browse"
@@ -440,10 +440,10 @@ export default function FarmerDashboardPage() {
       </section>
 
       <div className="mt-12 grid gap-10 lg:grid-cols-[1.7fr_1fr]">
-        <div className="space-y-12">
+        <div className="space-y-10">
           {/* Active rentals */}
-          <section aria-labelledby="active-heading">
-            <h2 id="active-heading" className="mb-5 font-display text-xl font-semibold text-neutral-900">
+          <section className="border-t border-neutral-100 pt-8" aria-labelledby="active-heading">
+            <h2 id="active-heading" className="section-heading mb-5">
               My Active Rentals
             </h2>
             {activeRentals.length === 0 ? (
@@ -526,9 +526,9 @@ export default function FarmerDashboardPage() {
           </section>
 
           {/* My rental requests */}
-          <section aria-labelledby="requests-heading">
+          <section className="border-t border-neutral-100 pt-8" aria-labelledby="requests-heading">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 id="requests-heading" className="font-display text-xl font-semibold text-neutral-900">
+              <h2 id="requests-heading" className="section-heading">
                 My Rental Requests
               </h2>
               <Link to="/browse" className="inline-flex items-center gap-1 text-sm font-semibold text-primary-700 hover:underline">
@@ -622,9 +622,9 @@ export default function FarmerDashboardPage() {
           </section>
 
           {/* Saved equipment */}
-          <section aria-labelledby="saved-heading">
+          <section className="border-t border-neutral-100 pt-8" aria-labelledby="saved-heading">
             <div className="mb-5 flex items-center justify-between gap-3">
-              <h2 id="saved-heading" className="flex items-center gap-2 font-display text-xl font-semibold text-neutral-900">
+              <h2 id="saved-heading" className="section-heading flex items-center gap-2">
                 <Heart size={18} className="text-red-500" />
                 Saved Equipment
                 <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-semibold text-neutral-600">
@@ -697,9 +697,9 @@ export default function FarmerDashboardPage() {
           </section>
 
           {/* Tasks posted */}
-          <section aria-labelledby="posted-heading">
+          <section className="border-t border-neutral-100 pt-8" aria-labelledby="posted-heading">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <h2 id="posted-heading" className="font-display text-xl font-semibold text-neutral-900">
+              <h2 id="posted-heading" className="section-heading">
                 Farming Tasks I Posted
               </h2>
               <Button
@@ -907,8 +907,8 @@ export default function FarmerDashboardPage() {
         </div>
 
         {/* Sidebar: notifications + available tools */}
-        <aside className="space-y-10">
-          <section aria-labelledby="notif-heading" className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-soft">
+        <aside className="space-y-8">
+          <section aria-labelledby="notif-heading" className="card-padded">
             <div className="flex items-center justify-between gap-2">
               <h2 id="notif-heading" className="flex items-center gap-2 font-display text-lg font-semibold text-neutral-900">
                 <Bell size={17} className="text-primary-700" />
@@ -948,9 +948,9 @@ export default function FarmerDashboardPage() {
           </section>
 
           <section aria-labelledby="avail-heading">
-            <div className="mb-5 flex items-center justify-between gap-3">
-              <h2 id="avail-heading" className="font-display text-xl font-semibold text-neutral-900">
-                Available Tools
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 id="avail-heading" className="section-heading">
+                Available Equipment
               </h2>
               <Link to="/browse" className="text-sm font-semibold text-primary-700 hover:underline">
                 View all

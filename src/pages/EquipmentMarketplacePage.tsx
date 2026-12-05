@@ -144,7 +144,7 @@ export default function EquipmentMarketplacePage() {
   const activeError = dateFilterError || dataError;
 
   return (
-    <div className="pb-20">
+    <div className="pb-24 md:pb-20">
       <PageHeader
         title="Browse Equipment"
         subtitle="Tractors, harvesters, seed drills and more — rented from verified owners near you."
