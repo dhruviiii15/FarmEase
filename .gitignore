@@ -1,3 +1,4 @@
+
 logs
 *.log
 npm-debug.log*
@@ -20,6 +21,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-.env
 
+.env
+.env.*
+!.env.example
 public/
