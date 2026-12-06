@@ -5,9 +5,8 @@ import { fileURLToPath } from 'node:url';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import * as helmetModule from 'helmet';
-
-const helmet = helmetModule.default;
-
+import type { RequestHandler } from 'express';
+import type { HelmetOptions } from 'helmet';
 import { configureCloudinary, isCloudinaryConfigured } from './server/config/cloudinary.ts';
 import {
   connectDatabase,
@@ -26,6 +25,12 @@ import { savedEquipmentRouter } from './server/routes/savedEquipment.ts';
 import { tasksRouter } from './server/routes/tasks.ts';
 import { uploadsRouter } from './server/routes/uploads.ts';
 import { BUSINESS_TIMEZONE, todayIstIso } from './server/utils/dates.ts';
+
+const helmet = (
+  helmetModule as unknown as {
+    default: (options?: HelmetOptions) => RequestHandler;
+  }
+).default;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
