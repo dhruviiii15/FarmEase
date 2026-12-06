@@ -3,7 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import cookieParser from 'cookie-parser';
 import express from 'express';
-import helmet from 'helmet';
+import * as helmetModule from 'helmet';
+const helmet = helmetModule.default;
 import { configureCloudinary, isCloudinaryConfigured } from './server/config/cloudinary.ts';
 import {
   connectDatabase,
