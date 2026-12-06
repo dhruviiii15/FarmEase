@@ -1,4 +1,3 @@
-
 import 'dotenv/config';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -58,7 +57,9 @@ void connectDatabase();
 
 app.use('/api', apiRateLimiter, csrfOriginProtection);
 
-app.get('/api/health', (_req, res) => {
+app.get('/api/health', async (_req, res) => {
+  // Wait for the in-flight connection attempt before reporting database status.
+  await connectDatabase();
   const db = getDatabaseStatus();
   res.json({
     ok: true,
